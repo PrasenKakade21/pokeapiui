@@ -14,7 +14,7 @@ const LanguagePicker = () => {
       placeholder="Language"
       hideEmpty
       alignRight
-      display={<span className="flex items-center gap-1"><Globe size={16} /> {current.short}</span>}
+      display={<span className="flex items-center gap-1"><Globe size={16} className="max-[359px]:hidden" /> {current.short}</span>}
       buttonClassName="flex items-center gap-1 rounded-full bg-dex-red-dark px-2.5 py-1.5 text-sm font-bold text-white hover:bg-black/30"
     />
   );

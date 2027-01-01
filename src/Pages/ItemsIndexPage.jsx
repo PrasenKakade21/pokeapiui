@@ -1,40 +1,37 @@
+import SunRise from '../Components/SunRise';
+import { useT } from '../i18n/translate';
+import Name from '../i18n/Name';
+import SearchSelect from '../Components/SearchSelect';
+import { PageHero } from '../Components/Dex';
 import React, { useState, useEffect, useMemo } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Package } from 'lucide-react';
 import pokemonAPI from '../API/pokemonAPI';
 import { formatName } from '../Utility/Utlity';
 import { LoadingSpinner } from '../Components/LoadingSpinner';
 import { ErrorMessage } from '../Components/ErrorMessage';
-import useNav from '../Hooks/useNav';
 
-// --- Reusable Sub-components ---
 
-const ItemCard = ({ item, onItemClick }) => {
-    const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${item.name}.png`;
+const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items';
 
-    return (
-        <div
-            onClick={() => onItemClick(item.name)}
-            className="group relative flex flex-col items-center justify-center text-center bg-white/5 p-4 rounded-2xl border border-white/10 shadow-lg cursor-pointer transition-all duration-300 hover:!scale-105 hover:bg-white/10 hover:border-cyan-400/50"
-        >
-            <div className="flex-grow flex items-center justify-center">
-                <img
-                    src={imageUrl}
-                    alt={item.name}
-                    className="w-16 h-16 object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-125"
-                    loading="lazy"
-                    onError={(e) => { e.currentTarget.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png'; }}
-                />
-            </div>
-            <h3 className="text-sm font-bold text-white capitalize tracking-tight mt-2 h-10 flex items-center">{formatName(item.name)}</h3>
+const ItemCard = ({ item }) => (
+    <Link to={`/item/${item.name}`} className="group flex min-w-0 flex-col rounded-2xl bg-dex-screen p-2 shadow-lg transition-transform hover:-translate-y-1">
+        <div className="flex aspect-square items-center justify-center rounded-xl bg-dex-yellow/20">
+            <img
+                src={`${SPRITES}/${item.name}.png`}
+                alt=""
+                loading="lazy"
+                className="h-1/2 w-1/2 object-contain [image-rendering:pixelated] drop-shadow-lg transition-transform group-hover:scale-125"
+                onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = `${SPRITES}/poke-ball.png`; }}
+            />
         </div>
-    );
-};
-
+        <h3 className="mt-2 flex min-h-10 items-center justify-center text-center text-sm font-extrabold text-dex-ink break-words"><Name resource="item" id={item.name} fallback={formatName(item.name)} /></h3>
+    </Link>
+);
 
 // --- Main Items Index Page Component ---
 function ItemsIndexPage() {
-    const { gotoItem } = useNav();
+  const t = useT();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -100,8 +97,7 @@ function ItemsIndexPage() {
         fetchData();
     }, [location.search]); // This effect correctly re-runs whenever the URL query string changes
     
-    const handleCategoryChange = (e) => {
-        const newCategory = e.target.value;
+    const handleCategoryChange = (newCategory) => {
         navigate(newCategory ? `/items?category=${newCategory}` : '/items');
     };
 
@@ -125,59 +121,43 @@ function ItemsIndexPage() {
     }, [searchTerm, masterList]);
 
     return (
-        <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 text-white">
-            <header className="text-center py-10 sm:py-16">
-                <h1 className="text-5xl sm:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 mb-3 tracking-tighter">
-                    Item Database
-                </h1>
-                <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-                    Browse all items, berries, and machines from the Pokémon world.
-                </p>
-            </header>
+        <div className="w-full max-w-7xl mx-auto p-4 sm:p-6">
+            <PageHero title="Item Bag">Browse items, berries and machines.</PageHero>
 
-            <div className="sticky top-4 z-10 bg-gray-800/50 backdrop-blur-md p-4 rounded-2xl border border-white/10 mb-8 flex flex-col md:flex-row gap-4 items-center">
-                <div className="relative w-full md:flex-1">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Search for an item..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full bg-black/20 rounded-lg pl-12 pr-4 py-3 text-white placeholder:text-gray-400 border border-transparent focus:border-cyan-400 focus:ring-0 transition"
-                    />
-                </div>
-                <select value={selectedCategory} onChange={handleCategoryChange} className="bg-black/20 rounded-lg px-4 py-3 text-white border border-transparent focus:border-cyan-400 focus:ring-0 w-full md:w-auto">
-                    <option value="">All Categories</option>
-                    {itemCategories.map(cat => <option key={cat.name} value={cat.name}>{formatName(cat.name)}</option>)}
-                </select>
+            <div className="relative md:sticky md:top-4 z-20 mb-6 flex flex-col gap-3 rounded-2xl bg-dex-screen p-4 md:flex-row">
+                <input
+                    type="text"
+                    placeholder={t('Search for an item...')}
+                    aria-label={t('Search items')}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full flex-1 rounded-lg border border-transparent bg-dex-panel/60 px-4 py-3 text-dex-ink outline-none placeholder:text-neutral-500 focus:border-dex-blue"
+                />
+                <SearchSelect
+                    value={selectedCategory}
+                    onChange={handleCategoryChange}
+                    placeholder="All Categories"
+                    options={[{ value: 'berries', label: t('Berries') }, ...itemCategories.map(cat => ({ value: cat.name, label: formatName(cat.name) }))]}
+                    alignRight
+                    className="w-full md:w-60"
+                />
             </div>
+            <SunRise />
 
             {isLoading && <div className="w-full flex justify-center py-20"><LoadingSpinner message="Loading Items..." /></div>}
             {error && <ErrorMessage error={error} />}
-            
+
             {!isLoading && !error && (
                 <>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-4">
-                        {filteredList.map(item => (
-                            <ItemCard key={item.name} item={item} onItemClick={gotoItem} />
-                        ))}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                        {filteredList.map(item => <ItemCard key={item.name} item={item} />)}
                     </div>
-
-                    {filteredList.length === 0 && !isFiltering && (
-                        <div className="text-center py-20 text-gray-400">
-                            <h3 className="text-2xl font-bold">No Items Found</h3>
-                            <p>Try adjusting your search or filter criteria.</p>
-                        </div>
-                    )}
-                    
-                    {isFiltering && <div className="w-full flex justify-center py-10"><LoadingSpinner message="Loading..." /></div>}
-
-                    {nextUrl && !searchTerm && (
-                        <div className="mt-10 text-center">
-                            <button onClick={handleLoadMore} className="bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-bold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity">
-                                Load More Items
-                            </button>
-                        </div>
+                    {filteredList.length === 0 && <p className="on-sky py-16 text-center text-lg font-semibold">{t('No items found.')}</p>}
+                    {isFiltering && <div className="w-full flex justify-center py-10"><LoadingSpinner message="Loading more..." /></div>}
+                    {nextUrl && !isFiltering && !searchTerm && (
+                        <button onClick={handleLoadMore} className="mx-auto mt-8 block rounded-full bg-dex-red px-6 py-3 font-bold text-white hover:bg-dex-red-dark">
+                            {t('Load more items')}
+                        </button>
                     )}
                 </>
             )}

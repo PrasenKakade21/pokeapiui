@@ -1,3 +1,7 @@
+import { pick, useLanguage } from '../i18n/language';
+import { useT } from '../i18n/translate';
+import Name from '../i18n/Name';
+import MoreData from '../Components/explore/MoreData';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, User, BrainCircuit, History } from 'lucide-react';
@@ -8,11 +12,13 @@ import useNav from '../Hooks/useNav';
 
 // --- Main Page Component ---
 const AbilityInfoPage = () => {
+  const t = useT();
     const { id } = useParams();
     const [ability, setAbility] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const { gotoPokemon, goBack } = useNav();
+    const { lang } = useLanguage();
 
     useEffect(() => {
         const loadAbilityData = async () => {
@@ -34,38 +40,35 @@ const AbilityInfoPage = () => {
     }, [id]);
 
     if (loading) return <div className="flex items-center justify-center min-h-screen"><LoadingSpinner message="Querying Ability databanks..." /></div>;
-    if (error) return <div className="text-red-400 text-center text-xl mt-20">Error: {error}</div>;
-    if (!ability) return <div className="text-gray-400 text-center text-xl mt-20">No Ability data found</div>;
+    if (error) return <div className="on-sky text-center text-xl mt-20">{t('Error')}: {error}</div>;
+    if (!ability) return <div className="on-sky text-center text-xl mt-20">{t('No Ability data found')}</div>;
 
     // Find the best English descriptions
-    const effectEntry = ability.effect_entries.find(entry => entry.language.name === 'en');
-    const flavorTextEntry = ability.flavor_text_entries.find(entry => entry.language.name === 'en');
+    const effectEntry = pick(ability.effect_entries, lang);
+    const flavorTextEntry = pick(ability.flavor_text_entries, lang);
     const effectChanges = ability.effect_changes || [];
-
-    // Accent color for this page (purple for abilities)
-    const accentColor = 'purple';
 
     return (
         <div className="w-full max-w-6xl mx-auto p-4">
-            <button onClick={goBack} className="flex items-center gap-2 text-cyan-300 hover:text-cyan-100 mb-4 transition-colors">
+            <button onClick={goBack} className="flex items-center gap-2 on-sky font-semibold hover:underline mb-4">
                 <ArrowLeft size={20} />
-                Back
+                {t('Back')}
             </button>
 
-            <main className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-4 sm:p-6 shadow-2xl border border-white/10">
+            <main className="bg-dex-screen rounded-2xl p-4 sm:p-6 shadow-2xl border border-dex-ink/15">
                 {/* --- Header Section --- */}
-                <header className={`text-center mb-8 p-6 rounded-xl bg-${accentColor}-500 bg-opacity-20`}>
-                    <h1 className={`text-5xl md:text-7xl font-bold capitalize tracking-tight text-${accentColor}-300`}>
-                        {formatName(ability.name)}
+                <header className={`text-center mb-8 p-6 rounded-xl bg-purple-500/20`}>
+                    <h1 className={`text-4xl sm:text-5xl md:text-7xl font-bold capitalize tracking-tight break-words text-purple-700`}>
+                        {pick(ability.names, lang)?.name ?? formatName(ability.name)}
                     </h1>
-                    <div className="flex justify-center items-center gap-4 mt-2">
+                    <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 mt-2">
                       {ability.generation?.name && (
-                          <p className="text-lg text-gray-300 capitalize">
-                              Introduced in {formatName(ability.generation.name)}
+                          <p className="text-lg text-neutral-700 capitalize">
+                              {t('Introduced in {name}', { name: <Name resource="generation" id={ability.generation.name} fallback={formatName(ability.generation.name)} /> })}
                           </p>
                       )}
                       {ability.is_main_series && (
-                        <span className="text-sm font-bold bg-cyan-500/20 text-cyan-300 px-3 py-1 rounded-full">Main Series</span>
+                        <span className="text-sm font-bold bg-dex-panel text-dex-red-dark px-3 py-1 rounded-full">{t('Main Series')}</span>
                       )}
                     </div>
                 </header>
@@ -74,29 +77,29 @@ const AbilityInfoPage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
                     {/* --- Left Column (3/5): Descriptions --- */}
                     <div className="lg:col-span-3 space-y-6">
-                        <div className="bg-white/5 p-6 rounded-xl">
-                            <h3 className="font-bold text-white text-2xl mb-3 flex items-center gap-2">
-                                <BrainCircuit /> Game Effect
+                        <div className="bg-white/80 p-6 rounded-xl">
+                            <h3 className="font-bold text-dex-ink text-2xl mb-3 flex items-center gap-2">
+                                <BrainCircuit /> {t('Game Effect')}
                             </h3>
-                            <p className="text-gray-300 leading-relaxed">
-                                {effectEntry ? effectEntry.effect : 'No detailed effect description available.'}
+                            <p className="text-neutral-700 leading-relaxed">
+                                {effectEntry ? effectEntry.effect : t('No detailed effect description available.')}
                             </p>
                         </div>
 
                         {/* ADDED: Effect Changes Section */}
                         {effectChanges.length > 0 && (
-                          <div className="bg-white/5 p-6 rounded-xl">
-                            <h3 className="font-bold text-white text-2xl mb-3 flex items-center gap-2">
-                                <History /> Version History
+                          <div className="bg-white/80 p-6 rounded-xl">
+                            <h3 className="font-bold text-dex-ink text-2xl mb-3 flex items-center gap-2">
+                                <History /> {t('Version History')}
                             </h3>
                             <div className="space-y-4">
                               {effectChanges.map(change => {
-                                const changeEffect = change.effect_entries.find(e => e.language.name === 'en');
+                                const changeEffect = pick(change.effect_entries, lang);
                                 return (
                                   <div key={change.version_group.name}>
-                                    <h4 className="font-bold text-purple-300 capitalize">{formatName(change.version_group.name)}</h4>
-                                    <p className="text-gray-300 text-sm leading-relaxed pl-2 border-l-2 border-purple-500/50">
-                                      {changeEffect ? changeEffect.effect : 'Effect description not available for this version.'}
+                                    <h4 className="font-bold text-purple-700 capitalize">{formatName(change.version_group.name)}</h4>
+                                    <p className="text-neutral-700 text-sm leading-relaxed pl-2 border-l-2 border-purple-500/50">
+                                      {changeEffect ? changeEffect.effect : t('Effect description not available for this version.')}
                                     </p>
                                   </div>
                                 )
@@ -105,19 +108,19 @@ const AbilityInfoPage = () => {
                           </div>
                         )}
                         
-                        <div className="bg-white/5 p-6 rounded-xl">
-                            <h3 className="font-bold text-white text-2xl mb-3 flex items-center gap-2">
-                                <BookOpen /> Lore
+                        <div className="bg-white/80 p-6 rounded-xl">
+                            <h3 className="font-bold text-dex-ink text-2xl mb-3 flex items-center gap-2">
+                                <BookOpen /> {t('Lore')}
                             </h3>
-                            <p className="text-gray-300 italic leading-relaxed">
-                                {flavorTextEntry ? flavorTextEntry.flavor_text : 'No flavor text available.'}
+                            <p className="text-neutral-700 italic leading-relaxed">
+                                {flavorTextEntry ? flavorTextEntry.flavor_text : t('No flavor text available.')}
                             </p>
                         </div>
                     </div>
 
                     {/* --- Right Column (2/5): Pokémon List --- */}
-                    <div className="lg:col-span-2 bg-white/5 p-4 rounded-xl">
-                        <h3 className="font-bold text-white text-2xl mb-3 flex items-center gap-2">
+                    <div className="lg:col-span-2 bg-white/80 p-4 rounded-xl">
+                        <h3 className="font-bold text-dex-ink text-2xl mb-3 flex items-center gap-2">
                             <User /> Pokémon ({ability.pokemon.length})
                         </h3>
                         {ability.pokemon && ability.pokemon.length > 0 ? (
@@ -127,20 +130,22 @@ const AbilityInfoPage = () => {
                                     <span
                                         key={p.name}
                                         onClick={() => gotoPokemon(p.name)}
-                                        className="bg-black/20 hover:bg-black/40 text-gray-200 px-3 py-1 rounded-full text-sm font-medium capitalize cursor-pointer transition-colors flex items-center gap-1"
+                                        className="bg-dex-panel/60 hover:bg-neutral-300 text-dex-ink px-3 py-1 rounded-full text-sm font-medium capitalize cursor-pointer transition-colors flex items-center gap-1"
                                     >
-                                        {formatName(p.name)}
+                                        <Name resource="pokemon-species" id={p.name} fallback={formatName(p.name)} />
                                         {is_hidden && (
-                                            <span className="text-xs font-bold text-purple-300" title="Hidden Ability">(H)</span>
+                                            <span className="text-xs font-bold text-purple-700" title={t('Hidden Ability')}>(H)</span>
                                         )}
                                     </span>
                                 ))}
                             </div>
                         ) : (
-                            <p className="text-gray-400">No Pokémon are listed with this ability.</p>
+                            <p className="text-neutral-600">{t('No Pokémon are listed with this ability.')}</p>
                         )}
                     </div>
                 </div>
+
+                <MoreData resource="ability" id={id} omit={['effect_entries', 'effect_changes', 'pokemon', 'generation', 'is_main_series']} />
             </main>
         </div>
     );

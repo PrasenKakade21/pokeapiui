@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import PlayBall from '../Components/PlayBall';
+import SunRise from '../Components/SunRise';
+import { useT } from '../i18n/translate';
+import DexCard from '../Components/DexCard';
+import SearchSelect from '../Components/SearchSelect';
+import SearchSuggest from '../Components/SearchSuggest';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Search } from 'lucide-react';
 import pokemonAPI from '../API/pokemonAPI';
 import { formatName } from '../Utility/Utlity';
@@ -9,73 +15,9 @@ import useNav from '../Hooks/useNav';
 // Import the local JSON file for the full Pokémon index
 import fullPokemonIndex from '../data/pokemonIndex.json';
 
-// --- Reusable Sub-components for the Home Page ---
-
-// UPDATED: PokemonCard now lazy-loads its image
-const PokemonCard = ({ pokemon, onPokemonClick }) => {
-    const [isVisible, setIsVisible] = useState(false);
-    const cardRef = useRef(null);
-
-    const pokemonId = pokemon.url.split('/').slice(-2, -1)[0];
-    const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png`;
-
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                // When the entry is intersecting (visible), update state
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    // Stop observing the element once it's visible to save resources
-                    observer.unobserve(cardRef.current);
-                }
-            },
-            {
-                // Load the image 200px before it enters the viewport
-                rootMargin: '200px',
-            }
-        );
-
-        if (cardRef.current) {
-            observer.observe(cardRef.current);
-        }
-
-        // Cleanup observer on component unmount
-        return () => {
-            if (cardRef.current) {
-                observer.unobserve(cardRef.current);
-            }
-        };
-    }, []);
-
-    return (
-        <div
-            ref={cardRef}
-            onClick={() => onPokemonClick(pokemon.name)}
-            className="group relative aspect-[3/4] bg-white/5 p-4 rounded-2xl border border-white/10 shadow-lg cursor-pointer transition-all duration-300 hover:!scale-105 hover:bg-white/10 hover:border-cyan-400/50"
-        >
-            <div className="w-full h-full flex items-center justify-center">
-                {isVisible ? (
-                    <img
-                        src={imageUrl}
-                        alt={pokemon.name}
-                        className="w-full h-auto drop-shadow-lg transition-transform duration-500 group-hover:scale-110 animate-fade-in"
-                        loading="lazy"
-                    />
-                ) : (
-                    // Placeholder while the image is not visible/loading
-                    <div className="w-24 h-24 bg-black/20 rounded-full animate-pulse"></div>
-                )}
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent rounded-b-2xl">
-                <p className="text-sm font-bold text-cyan-300">#{pokemonId.toString().padStart(4, '0')}</p>
-                <h3 className="text-xl font-extrabold text-white capitalize tracking-tight truncate">{formatName(pokemon.name)}</h3>
-            </div>
-        </div>
-    );
-};
-
 // --- Main Home Page Component ---
 function Home() {
+  const t = useT();
     const { gotoPokemon } = useNav();
 
     // State Management
@@ -186,58 +128,65 @@ function Home() {
     const listToDisplay = searchTerm ? searchResults : masterList;
 
     return (
-        <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 text-white">
-            <div className="text-center py-10 sm:py-16">
-                <h1 className="text-5xl sm:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 mb-3 tracking-tighter">
+        <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 text-dex-ink">
+            <div className="on-sky text-center py-6 sm:py-12">
+                <h1 className="text-4xl sm:text-7xl font-extrabold text-dex-red-dark mb-3 tracking-tighter">
                     Pokédex Network
                 </h1>
-                <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-                    Your ultimate portal to explore, discover, and learn about every Pokémon in the universe.
+                <p className="text-lg text-neutral-700 max-w-2xl mx-auto">
+                    {t('Your ultimate portal to explore, discover, and learn about every Pokémon in the universe.')}
                 </p>
             </div>
 
-            <div className="sticky top-4 z-10 bg-gray-800/50 backdrop-blur-md p-4 rounded-2xl border border-white/10 mb-8 flex flex-col md:flex-row gap-4 items-center">
+            <div className="relative md:sticky md:top-4 z-20 bg-dex-screen p-4 rounded-2xl border border-dex-ink/15 mb-8 flex flex-col md:flex-row gap-4 items-center">
                 <div className="relative w-full md:flex-1">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <input
-                        type="text"
-                        placeholder="Live search for any Pokémon..."
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-neutral-600" />
+                    <SearchSuggest
+                        placeholder={t('Live search for any Pokémon...')}
+                        aria-label={t('Search Pokémon')}
                         value={searchTerm}
                         onChange={handleSearchChange}
-                        className="w-full bg-black/20 rounded-lg pl-12 pr-4 py-3 text-white placeholder:text-gray-400 border border-transparent focus:border-cyan-400 focus:ring-0 transition"
-                        list="pokemon-suggestions"
+                        onPick={gotoPokemon}
+                        suggestions={fullPokemonIndex.map(p => ({ value: p.name, label: formatName(p.name) }))}
+                        className="w-full bg-dex-panel/60 rounded-lg pl-12 pr-4 py-3 text-dex-ink placeholder:text-neutral-600 border border-transparent focus:border-dex-blue focus:ring-0 transition"
                     />
-                    <datalist id="pokemon-suggestions">
-                        {fullPokemonIndex.map(p => <option key={p.name} value={formatName(p.name)} />)}
-                    </datalist>
                 </div>
                 <div className="flex gap-4 w-full md:w-auto">
-                    <select value={selectedType} onChange={(e) => handleFilterChange('type', e.target.value)} className="bg-black/20 rounded-lg px-4 py-3 text-white border border-transparent focus:border-cyan-400 focus:ring-0 w-full">
-                        <option value="">All Types</option>
-                        {typesList.map(t => <option key={t.name} value={t.name}>{formatName(t.name)}</option>)}
-                    </select>
-                    <select value={selectedAbility} onChange={(e) => handleFilterChange('ability', e.target.value)} className="bg-black/20 rounded-lg px-4 py-3 text-white border border-transparent focus:border-cyan-400 focus:ring-0 w-full">
-                        <option value="">All Abilities</option>
-                        {abilitiesList.map(a => <option key={a.name} value={a.name}>{formatName(a.name)}</option>)}
-                    </select>
+                    <SearchSelect
+                        value={selectedType}
+                        onChange={(value) => handleFilterChange('type', value)}
+                        placeholder="All Types"
+                        options={typesList.map(t => ({ value: t.name, label: formatName(t.name) }))}
+                        className="flex-1 md:w-44 md:flex-none"
+                    />
+                    <SearchSelect
+                        value={selectedAbility}
+                        onChange={(value) => handleFilterChange('ability', value)}
+                        placeholder="All Abilities"
+                        options={abilitiesList.map(a => ({ value: a.name, label: formatName(a.name) }))}
+                        alignRight
+                        className="flex-1 md:w-52 md:flex-none"
+                    />
                 </div>
             </div>
+            <SunRise />
+            <PlayBall />
 
             {isLoading && <div className="w-full flex justify-center py-20"><LoadingSpinner message="Loading Pokédex..." /></div>}
             {error && <ErrorMessage error={error} />}
             
             {!isLoading && !error && (
                 <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                         {listToDisplay.map(pokemon => (
-                            <PokemonCard key={pokemon.name} pokemon={pokemon} onPokemonClick={gotoPokemon} />
+                            <DexCard key={pokemon.name} pokemon={pokemon} />
                         ))}
                     </div>
 
                     {listToDisplay.length === 0 && !isFiltering && (
-                        <div className="text-center py-20 text-gray-400">
-                            <h3 className="text-2xl font-bold">No Pokémon Found</h3>
-                            <p>Your search or filter returned no results.</p>
+                        <div className="on-sky text-center py-20">
+                            <h3 className="text-2xl font-bold">{t('No Pokémon Found')}</h3>
+                            <p>{t('Your search or filter returned no results.')}</p>
                         </div>
                     )}
                     
@@ -246,8 +195,8 @@ function Home() {
                     {/* Load More button should only show when not searching and when filters are not active */}
                     {nextUrl && !isFiltering && !searchTerm && !selectedType && !selectedAbility && (
                         <div className="mt-10 text-center">
-                            <button onClick={handleLoadMore} className="bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-bold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity">
-                                Load More Pokémon
+                            <button onClick={handleLoadMore} className="bg-dex-red text-white font-bold px-8 py-3 rounded-lg hover:bg-dex-red-dark transition-colors">
+                                {t('Load More Pokémon')}
                             </button>
                         </div>
                     )}

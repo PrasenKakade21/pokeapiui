@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240">
+  <!-- distant and near hills start and end at the same height so the strip tiles -->
+  <path d="M0 120C90 60 190 50 290 105S500 170 600 90s220-40 300 30v120H0Z" fill="#a8dc8b"/>
+  <g>
+    <path d="M148 78h12v34h-12zM716 62h12v36h-12z" fill="#9a6b43"/>
+    <g fill="#4fa352">
+      <circle cx="154" cy="62" r="27"/><circle cx="136" cy="78" r="19"/><circle cx="173" cy="78" r="19"/>
+      <circle cx="722" cy="44" r="29"/><circle cx="702" cy="62" r="21"/><circle cx="743" cy="62" r="21"/>
+    </g>
+  </g>
+  <path d="M0 158c110-38 220-20 330 8s250 14 350-20 160-14 220 12v82H0Z" fill="#77c65b"/>
+  <path d="M400 240c10-30 70-38 60-62h34c20 26-26 36-10 62Z" fill="#f0d59a"/>
+  <path d="M0 196c150-16 300 10 450 4s300-22 450-4v44H0Z" fill="#54ab45"/>
+  <path d="M400 240c8-22 44-30 60-40h30c-6 14-22 24-8 40Z" fill="#f0d59a"/>
+  <g fill="#3d8f37">
+    <path id="tuft" d="M0 0l6-26 7 18 7-30 7 30 8-18 5 26Z" transform="translate(40 214)"/>
+    <use href="#tuft" x="26" y="6"/><use href="#tuft" x="210" y="-2"/><use href="#tuft" x="236" y="8"/>
+    <use href="#tuft" x="540" y="4"/><use href="#tuft" x="566" y="12"/><use href="#tuft" x="590" y="2"/>
+    <use href="#tuft" x="770" y="-6"/><use href="#tuft" x="796" y="4"/>
+  </g>
+  <g fill="#fffdf6">
+    <circle cx="120" cy="184" r="5"/><circle cx="345" cy="214" r="5"/><circle cx="648" cy="180" r="5"/><circle cx="866" cy="216" r="5"/>
+  </g>
+  <g fill="#ffd25e">
+    <circle cx="120" cy="184" r="2"/><circle cx="345" cy="214" r="2"/><circle cx="648" cy="180" r="2"/><circle cx="866" cy="216" r="2"/>
+  </g>
+  <g transform="translate(312 200) rotate(-12)" stroke="#1f2937" stroke-width="2.5">
+    <circle r="13" fill="#fff"/>
+    <path d="M-13 0a13 13 0 0 1 26 0Z" fill="#ef4444"/>
+    <path d="M-13 0h26" fill="none"/>
+    <circle r="4.5" fill="#fff"/>
+  </g>
+</svg>

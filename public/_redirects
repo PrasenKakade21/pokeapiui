@@ -1,0 +1,20 @@
+# The app's own routes are served by index.html. Anything else gets 404.html.
+/pokemon/*         /  200
+/ability/*         /  200
+/type/*            /  200
+/move/*            /  200
+/item/*            /  200
+/characteristic/*  /  200
+/items             /  200
+/moves             /  200
+/contests          /  200
+/play              /  200
+/play/whos-that-pokemon  /  200
+/play/type-battle        /  200
+/play/memory-match       /  200
+/play/guess-the-cry      /  200
+/play/higher-or-lower    /  200
+/play/pokedex-riddle     /  200
+/play/move-master        /  200
+/explore           /  200
+/explore/*         /  200

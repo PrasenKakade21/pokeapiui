@@ -1,60 +1,70 @@
-import { useState } from "react";
-import { formatName } from "../Utility/Utlity";
-import useNav from "../Hooks/useNav";
+import { useT } from '../i18n/translate';
+import Name from '../i18n/Name';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import { formatName } from '../Utility/Utlity';
+
+const METHODS = { 'level-up': 'Level up', machine: 'TM', egg: 'Egg', tutor: 'Tutor' };
+const versionId = (detail) => Number(detail.version_group.url.split('/').at(-2));
 
 export function MoveItem({ moves }) {
-  const [selectedMoveData, setSelectedMoveData] = useState(null);
-  const {gotoMove} = useNav();
-  const handleSelect = (moveData) => {
-    setSelectedMoveData(moveData);
-  };
+  const t = useT();
+  const [method, setMethod] = useState('level-up');
+  const [search, setSearch] = useState('');
 
-   return (
-    <div className="flex flex-col lg:flex-row gap-4">
-      {/* Move List */}
-      <div className="lg:w-1/3 max-h-96 overflow-y-auto border border-gray-400 rounded p-2">
-        <ul className="space-y-1">
-          {moves.map((moveData) => (
-            <li key={moveData.move.name}>
-              <button
-                onClick={() => handleSelect(moveData)}
-                className={`w-full text-left capitalize p-2 rounded hover:bg-gray-700 ${
-                  selectedMoveData?.move.name === moveData.move.name ? "bg-gray-600 font-bold" : ""
-                }`}
-              >
-                {moveData.move.name}
-              </button>
-            </li>
+  // How each move is learned in the newest game that has it.
+  const rows = moves.map(({ move, version_group_details: details }) => {
+    const latest = details.reduce((a, b) => (versionId(b) > versionId(a) ? b : a));
+    return { name: move.name, method: latest.move_learn_method.name, level: latest.level_learned_at, game: latest.version_group.name };
+  });
+  const order = (m) => { const i = Object.keys(METHODS).indexOf(m); return i < 0 ? 99 : i; };
+  const methods = [...new Set(rows.map((r) => r.method))].sort((a, b) => order(a) - order(b));
+  const active = methods.includes(method) ? method : methods[0];
+  const query = search.trim().toLowerCase().replace(/\s+/g, '-');
+  // A search looks through every method.
+  const shown = rows
+    .filter((r) => (query ? r.name.includes(query) : r.method === active))
+    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+
+  return (
+    <div>
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder={t('Search moves')}
+        aria-label={t('Search moves')}
+        className="mb-3 w-full rounded-full border border-transparent bg-dex-panel/60 px-4 py-2 text-dex-ink outline-none placeholder:text-neutral-500 focus:border-dex-blue"
+      />
+      {!query && (
+        <div className="mb-3 flex flex-wrap gap-2">
+          {methods.map((m) => (
+            <button
+              key={m}
+              onClick={() => setMethod(m)}
+              aria-pressed={m === active}
+              className={`rounded-full px-3 py-1 text-sm font-semibold ${m === active ? 'bg-dex-ink text-white' : 'bg-dex-panel text-dex-ink hover:bg-neutral-300'}`}
+            >
+              {t(METHODS[m] ?? formatName(m))} ({rows.filter((r) => r.method === m).length})
+            </button>
           ))}
-        </ul>
-      </div>
-
-      {/* Selected Move Details */}
-<div className="lg:w-2/3 max-h-96 overflow-y-auto border border-gray-400 rounded p-4 min-h-48">
-  {selectedMoveData ? (
-<div className="space-y-2 text-sm">
-  <div className="flex justify-between items-center">
-    <h2 className="text-lg font-semibold capitalize">{selectedMoveData.move.name}</h2>
-    <button className="text-lg font-semibold capitalize bg-blue px-3 py-1 rounded text-white" onClick={()=>gotoMove(selectedMoveData.move.name)}>
-      Full Info
-    </button>
-    </div>
-      {selectedMoveData.version_group_details.map((v, i) => (
-        <div key={i} className="border-t pt-2">
-          <p><strong>Learn Method:</strong> {v.move_learn_method.name.replace(/-/g, " ")}</p>
-          <p><strong>Level Learned At:</strong> {v.level_learned_at}</p>
-          <p><strong>Version Group:</strong> {v.version_group.name.replace(/-/g, " ")}</p>
         </div>
-      ))}
-      <p className="text-gray-400 text-xs mt-2 italic">
-        More details available from API: {selectedMoveData.move.url}
-      </p>
-    </div>
-  ) : (
-    <p className="text-gray-400 italic">Select a move to see its details.</p>
-  )}
-</div>
-
+      )}
+      <ul className="max-h-96 space-y-1 overflow-y-auto pr-1">
+        {shown.map((r) => (
+          <li key={r.name}>
+            <Link to={`/move/${r.name}`} className="flex items-center gap-3 rounded-lg bg-dex-panel/60 px-3 py-2 hover:bg-neutral-300">
+              <span className="w-14 shrink-0 text-xs font-bold text-neutral-600">
+                {r.method === 'level-up' ? t('Lv. {n}', { n: r.level || 1 }) : t(METHODS[r.method] ?? formatName(r.method))}
+              </span>
+              <span className="min-w-0 flex-1 font-semibold text-dex-ink break-words"><Name resource="move" id={r.name} fallback={formatName(r.name)} /></span>
+              <span className="hidden sm:block text-xs text-neutral-500">{formatName(r.game)}</span>
+              <ChevronRight size={16} className="shrink-0 text-neutral-500" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {shown.length === 0 && <p className="text-sm text-neutral-600">{t('No moves found.')}</p>}
     </div>
   );
 }

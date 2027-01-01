@@ -83,6 +83,13 @@ async fetchItemCategories() {
 },
 
 async fetchItemsByCategory(categoryName) {
+    // PokeAPI has no "berries" item category, so build that list from the berry endpoint
+    if (categoryName === 'berries') {
+        const berries = await fetch('https://pokeapi.co/api/v2/berry/?limit=100');
+        if (!berries.ok) throw new Error('Failed to fetch berries.');
+        const { results } = await berries.json();
+        return results.map(b => ({ name: `${b.name}-berry` }));
+    }
     const response = await fetch(`https://pokeapi.co/api/v2/item-category/${categoryName}/`);
     if (!response.ok) throw new Error(`Failed to fetch items for category: ${categoryName}.`);
     const data = await response.json();
@@ -104,9 +111,8 @@ async fetchBerryDetails(id) {
 
 async fetchMachineDetails(id) {
     // The machine endpoint uses a numeric ID, not the item name
-    const machineId = id.replace('tm', '').replace('hm', ''); // Basic parsing
-    const response = await fetch(`https://pokeapi.co/api/v2/machine/${machineId}/`);
-    if (!response.ok) throw new Error(`Failed to fetch details for machine: ${machineId}.`);
+    const response = await fetch(`https://pokeapi.co/api/v2/machine/${id}/`);
+    if (!response.ok) throw new Error(`Failed to fetch details for machine: ${id}.`);
     return response.json();
 },
 };
